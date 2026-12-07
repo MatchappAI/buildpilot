@@ -30,6 +30,7 @@ import { installShell, shellStatus, uninstallShell } from "./core/shell";
 import { execFile } from "child_process";
 import { osLog } from "./core/oslog";
 import { GoalType } from "./core/types";
+import { visualFailed } from "./core/checks";
 
 /** Set at build time (esbuild define) so a running window server can tell it's out of date. */
 declare const __BP_VERSION__: string;
@@ -629,6 +630,8 @@ More: bp (this folder) · sessions · brief · handoff · audit · visual [url]
       }
       const r = await engine.visualCheck(url);
       console.log(`${url}: ${r.note}${r.title ? ` (title: ${r.title})` : ""}${r.screenshot ? `\nscreenshot: ${r.screenshot}` : ""}`);
+      // Scripts can trust the exit code: 1 when the app can't be reached or the page shows an error.
+      if (visualFailed(r)) process.exitCode = 1;
       break;
     }
     case "prompt": {

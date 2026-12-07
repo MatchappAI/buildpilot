@@ -99,7 +99,13 @@ describe("servers refuse bad input instead of failing", () => {
     const h = { "x-bp-token": ui.token, host: `127.0.0.1:${ui.port}` };
     expect((await post(ui.port!, "/api/msg", "{nope", h)).status).toBe(400);
     expect((await post(ui.port!, "/api/msg", "null", h)).status).toBe(400);
-    expect((await post(ui.port!, "/api/msg", JSON.stringify({ type: "copy", text: "a".repeat(400_000) }), h)).status).toBe(413);
+    // Too large: the server answers 413 and may close the socket before the upload finishes; a client
+    // still writing then sees EPIPE/ECONNRESET. Both are a refusal, so accept either.
+    const big = await post(ui.port!, "/api/msg", JSON.stringify({ type: "copy", text: "a".repeat(400_000) }), h).then(
+      (r) => r.status,
+      (e: NodeJS.ErrnoException) => (["EPIPE", "ECONNRESET"].includes(e.code ?? "") ? 413 : Promise.reject(e))
+    );
+    expect(big).toBe(413);
     expect((await post(ui.port!, "/api/msg", JSON.stringify({ type: "ready" }), h)).status).toBe(200);
   });
   it("window API: a field that isn't a string counts as empty (an object can't crash it or become a name)", async () => {

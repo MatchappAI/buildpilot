@@ -30,6 +30,6 @@ Status words: **verified fixed** (fix + regression test + re-run evidence) · **
 | 22 | — | VS Code | Extension host smoke test not run (opens a visible VS Code). | env rule | blocked (owner must OK `npm run test:smoke`) | jsdom click-through of the same bundle passes |
 | 23 | — | Plugin | Slash commands not run inside a real Claude Code session (would write into the owner's real data / use paid API). | env rule | blocked | command text tested; `bp.sh` paths run directly |
 | 24 | — | Pricing | Stripe checkout link still a placeholder → Pro is unlocked for everyone ("not on sale"). | owner setup | needs product decision / owner credentials | `license.ts` CHECKOUT_URL |
-| 25 | P3 | CLI | `bp visual <url>` exits 0 when the app is unreachable. | — | still open (low value; scripts can read the text) | edge sweep |
-| 26 | P3 | Plugin | `'$ARGUMENTS'` with a literal `'` in a name breaks the command (fails safely with a shell syntax error). | quoting trade-off | still open (names rarely contain `'`) | — |
+| 25 | P3 | CLI | `bp visual <url>` exits 0 when the app is unreachable. | — | fixed 0.12.7 (exits 1; test "bp visual exit status (#25)") | edge sweep |
+| 26 | P3 | Plugin | `'$ARGUMENTS'` with a literal `'` in a name breaks the command (fails safely with a shell syntax error). | quoting trade-off | fixed (words go on stdin; "plugin slash commands never put the user's words on a shell command line") | — |
 | 27 | P3 | Window | "Go to tab" took several seconds (it inspects every running Claude process) with no feedback, so it looked broken. | slow lookup, no interim state | verified fixed | immediate "Looking for its terminal…" toast; e2e step asserts it |

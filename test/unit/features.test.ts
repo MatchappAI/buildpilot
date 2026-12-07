@@ -5,7 +5,7 @@ import * as path from "path";
 import { afterEach, describe, expect, it } from "vitest";
 import { IntegrationApi, loadOrCreateToken, sendWebhook } from "../../src/core/api";
 import { analyzeRepo } from "../../src/core/analyzer";
-import { detectAppUrl, detectDrift, findBrowser, isLocalUrl, parseNpmAudit, parsePipAudit, visualCheck } from "../../src/core/checks";
+import { detectAppUrl, detectDrift, findBrowser, isLocalUrl, parseNpmAudit, parsePipAudit, visualCheck, visualFailed } from "../../src/core/checks";
 import { Engine } from "../../src/core/engine";
 import { installStatusline, readLiveStatus, STATUSLINE_SCRIPT, statuslineStatus, uninstallStatusline } from "../../src/core/hooks";
 import { launchPlan } from "../../src/extension/launch";
@@ -395,5 +395,16 @@ describe("side builds: review and merge", () => {
     expect(fs.readFileSync(path.join(repo, "b.txt"), "utf8")).toBe("from main\n");
     expect(execFileSync("git", ["status", "--porcelain"], { cwd: repo }).toString().trim()).toBe("");
     await expect(engine.mergeBuild("main")).rejects.toThrow(/Not a BuildPilot build branch/);
+  });
+});
+
+describe("bp visual exit status (#25)", () => {
+  it("fails when the app is unreachable or the page shows an error, passes when it loads", async () => {
+    const down = await visualCheck("http://127.0.0.1:9/", fs.mkdtempSync(path.join(require("os").tmpdir(), "bpv-")), null);
+    expect(down.reachable).toBe(false);
+    expect(visualFailed(down)).toBe(true);
+    expect(visualFailed({ reachable: true, errorText: "HTTP 500" })).toBe(true);
+    expect(visualFailed({ reachable: true, errorText: null })).toBe(false);
+    expect(visualFailed({ reachable: false, errorText: null })).toBe(true);
   });
 });

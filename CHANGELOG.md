@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.7: honest exit code for `bp visual` (2026-12-06)
+- `bp visual <url>` now exits 1 when the app can't be reached or the page shows an error, so scripts can trust it (#25). Exit 0 still means the page loaded.
+- Test fix: the "body too large" window API test accepts the server closing the socket early (EPIPE/ECONNRESET) as the refusal it is; it failed about 1 run in 3.
+- #26 (a `'` in a name) confirmed fixed: plugin commands pass your words on stdin, never on the shell command line (tested for every command).
+- Tests: 289 passing.
+
 ## 0.12.6: every path, every sequence (model-based QA, 2026-11-17)
 **Fixes you'll notice**
 - "Clear them" (quiet sessions) never hides a session that needs your OK, stopped mid-task or is working: it hides exactly the sessions the page lists as quiet (it used to hide anything silent for 2 hours, including one waiting 3 hours for your approval).

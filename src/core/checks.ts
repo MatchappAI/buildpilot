@@ -159,6 +159,11 @@ export function isLocalUrl(u: string): boolean {
   }
 }
 
+/** A visual check failed when the app could not be reached (or was not local) or the page shows an error. */
+export function visualFailed(r: Pick<VisualCheck, "reachable" | "errorText">): boolean {
+  return !r.reachable || !!r.errorText;
+}
+
 export async function visualCheck(url: string, outDir: string, browser = findBrowser()): Promise<VisualCheck> {
   const checkedAt = Date.now();
   const base: VisualCheck = { url, checkedAt, reachable: false, status: null, title: null, looksBlank: false, errorText: null, screenshot: null, note: "" };
