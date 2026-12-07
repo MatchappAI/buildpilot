@@ -1,5 +1,6 @@
 import { execFileSync } from "child_process";
 import * as fs from "fs";
+import * as os from "os";
 import * as http from "http";
 import * as path from "path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -400,7 +401,7 @@ describe("side builds: review and merge", () => {
 
 describe("bp visual exit status (#25)", () => {
   it("fails when the app is unreachable or the page shows an error, passes when it loads", async () => {
-    const down = await visualCheck("http://127.0.0.1:9/", fs.mkdtempSync(path.join(require("os").tmpdir(), "bpv-")), null);
+    const down = await visualCheck("http://127.0.0.1:9/", fs.mkdtempSync(path.join(os.tmpdir(), "bpv-")), null);
     expect(down.reachable).toBe(false);
     expect(visualFailed(down)).toBe(true);
     expect(visualFailed({ reachable: true, errorText: "HTTP 500" })).toBe(true);
